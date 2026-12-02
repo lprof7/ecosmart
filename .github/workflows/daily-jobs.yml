@@ -1,0 +1,21 @@
+name: Daily Scheduled Jobs
+
+on:
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+
+jobs:
+  run-jobs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run expiry-check
+        run: |
+          curl --fail --retry 3 --retry-delay 10 --max-time 60 \
+            -X POST "${{ secrets.API_BASE_URL }}/api/v1/internal/jobs/expiry-check" \
+            -H "X-Job-Secret: ${{ secrets.JOB_SECRET }}"
+      - name: Run subscription-check
+        run: |
+          curl --fail --retry 3 --retry-delay 10 --max-time 60 \
+            -X POST "${{ secrets.API_BASE_URL }}/api/v1/internal/jobs/subscription-check" \
+            -H "X-Job-Secret: ${{ secrets.JOB_SECRET }}"
