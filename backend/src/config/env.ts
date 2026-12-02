@@ -12,13 +12,12 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => v === "true"),
+  FIREBASE_API_KEY: z.string().min(10, "FIREBASE_API_KEY is required"),
+  FIREBASE_AUTH_DOMAIN: z.string().default("ecosmart-b5599.firebaseapp.com"),
   FIREBASE_PROJECT_ID: z.string().default("ecosmart-b5599"),
-  FIRESTORE_EMULATOR_HOST: z.string().optional(),
-  FIREBASE_AUTH_EMULATOR_HOST: z.string().optional(),
-  FIREBASE_SERVICE_ACCOUNT_BASE64: z.string().optional(),
-  FIREBASE_SERVICE_ACCOUNT_PATH: z.string().optional(),
-  FIREBASE_CLIENT_EMAIL: z.string().optional(),
-  FIREBASE_PRIVATE_KEY: z.string().optional(),
+  FIREBASE_STORAGE_BUCKET: z.string().default("ecosmart-b5599.firebasestorage.app"),
+  FIREBASE_MESSAGING_SENDER_ID: z.string().default("731474522267"),
+  FIREBASE_APP_ID: z.string().default("1:731474522267:web:b83fb2861a6777f255563e"),
   IMAGEKIT_PUBLIC_KEY: z.string().optional(),
   IMAGEKIT_PRIVATE_KEY: z.string().optional(),
   IMAGEKIT_URL_ENDPOINT: z.string().optional(),
@@ -42,18 +41,6 @@ if (parsed.data.NODE_ENV === "production") {
   }
   if (parsed.data.JOB_SECRET.includes("local-dev")) {
     console.error("Refusing to start in production with default JOB_SECRET.");
-    process.exit(1);
-  }
-  if (
-    !parsed.data.USE_FIREBASE_EMULATOR &&
-    !parsed.data.FIREBASE_SERVICE_ACCOUNT_BASE64 &&
-    !parsed.data.FIREBASE_SERVICE_ACCOUNT_PATH &&
-    !(parsed.data.FIREBASE_CLIENT_EMAIL && parsed.data.FIREBASE_PRIVATE_KEY) &&
-    !process.env.GOOGLE_APPLICATION_CREDENTIALS
-  ) {
-    console.error(
-      "Missing Firebase Admin credentials in production. Provide FIREBASE_SERVICE_ACCOUNT_BASE64, FIREBASE_SERVICE_ACCOUNT_PATH, or FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY."
-    );
     process.exit(1);
   }
 }

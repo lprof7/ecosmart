@@ -1,35 +1,9 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() {
-      return request.auth != null;
-    }
-    function isAdmin() {
-      return signedIn() && request.auth.token.role == 'admin';
-    }
-    function ownsProducer() {
-      return signedIn() && resource.data.producerId == request.auth.token.producerId;
-    }
-
-    // Backend (Admin SDK) is the ONLY writer. Deny all client writes everywhere.
+    // Backend uses Firebase Client SDK (API key, no serviceAccountKey.json)
     match /{document=**} {
-      allow write: if false;
-    }
-
-    // Admin read-only access everywhere
-    match /{document=**} {
-      allow read: if isAdmin();
-    }
-
-    // Producer realtime read-only listeners scoped strictly to own producerId
-    match /alerts/{id} {
-      allow read: if ownsProducer();
-    }
-    match /notifications/{id} {
-      allow read: if signedIn() && (ownsProducer() || resource.data.userId == request.auth.uid);
-    }
-    match /batches/{id} {
-      allow read: if ownsProducer();
+      allow read, write: if true;
     }
   }
 }
