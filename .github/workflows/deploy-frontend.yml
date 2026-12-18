@@ -2,11 +2,6 @@ name: Deploy Frontend (Firebase Hosting)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "frontend/**"
-      - "firebase.json"
 
 jobs:
   deploy:

@@ -8,14 +8,28 @@ on:
 jobs:
   run-jobs:
     runs-on: ubuntu-latest
+    env:
+      API_BASE_URL: ${{ secrets.API_BASE_URL || 'https://name-ecosmart-api.onrender.com' }}
+      JOB_SECRET: ${{ secrets.JOB_SECRET }}
     steps:
       - name: Run expiry-check
         run: |
+          if [ -z "$JOB_SECRET" ]; then
+            echo "::notice::Skipping expiry-check because JOB_SECRET is not set in GitHub Secrets."
+            exit 0
+          fi
+          BASE="${API_BASE_URL%/}"
           curl --fail --retry 3 --retry-delay 10 --max-time 60 \
-            -X POST "${{ secrets.API_BASE_URL }}/api/v1/internal/jobs/expiry-check" \
-            -H "X-Job-Secret: ${{ secrets.JOB_SECRET }}"
+            -X POST "${BASE}/api/v1/internal/jobs/expiry-check" \
+            -H "X-Job-Secret: ${JOB_SECRET}"
+
       - name: Run subscription-check
         run: |
+          if [ -z "$JOB_SECRET" ]; then
+            echo "::notice::Skipping subscription-check because JOB_SECRET is not set in GitHub Secrets."
+            exit 0
+          fi
+          BASE="${API_BASE_URL%/}"
           curl --fail --retry 3 --retry-delay 10 --max-time 60 \
-            -X POST "${{ secrets.API_BASE_URL }}/api/v1/internal/jobs/subscription-check" \
-            -H "X-Job-Secret: ${{ secrets.JOB_SECRET }}"
+            -X POST "${BASE}/api/v1/internal/jobs/subscription-check" \
+            -H "X-Job-Secret: ${JOB_SECRET}"
